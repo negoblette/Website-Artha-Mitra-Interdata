@@ -36,7 +36,7 @@ function SolutionCard({ solution, index }) {
                 <h3 className="text-[20px] font-bold text-white mb-1">
                   {solution.name}
                 </h3>
-                <p className="text-white/80 text-[17px] text-justify font-base leading-relaxed">
+                <p className="text-white/80 text-[17px] font-base leading-relaxed">
                   {solution.shortDescription}
                 </p>
               </div>
@@ -55,7 +55,7 @@ function SolutionCard({ solution, index }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="flex h-11 w-[96px] items-center justify-center rounded-xl border border-white/20 bg-white/10 px-3 transition-all duration-200 hover:scale-105 hover:bg-white/15"
+                      className="flex h-11 w-[96px] items-center justify-center rounded-xl border border-white/60 bg-white px-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition-all duration-200 hover:scale-105"
                       title={`Visit ${brand.name}`}
                     >
                       <Image
@@ -63,7 +63,7 @@ function SolutionCard({ solution, index }) {
                         alt={brand.name}
                         width={80}
                         height={28}
-                        className="h-6 w-auto max-w-full object-contain brightness-0 invert"
+                        className="h-7 w-auto max-w-full object-contain"
                       />
                     </Link>
                   );
@@ -85,7 +85,7 @@ function SolutionCard({ solution, index }) {
                   transition={{ duration: 0.24, ease: 'easeOut' }}
                   className="overflow-hidden"
                 >
-                  <div className="mb-3 rounded-2xl text-justify bg-white/20 px-5 py-5 shadow-[0_40px_80px_rgba(3,6,53,0.52)] backdrop-blur-xl">
+                  <div className="mb-3 rounded-2xl bg-white/20 px-5 py-5 shadow-[0_40px_80px_rgba(3,6,53,0.52)] backdrop-blur-xl">
                     <p className="mb-4 text-[17px] leading-relaxed text-white/80">
                       {solution.fullDescription}
                     </p>
@@ -101,7 +101,7 @@ function SolutionCard({ solution, index }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="flex h-11 w-[96px] items-center justify-center rounded-xl border border-white/20 bg-white/10 px-3 transition-all duration-200 hover:scale-105 hover:bg-white/15"
+                            className="flex h-11 w-[96px] items-center justify-center rounded-xl border border-white/60 bg-white px-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition-all duration-200 hover:scale-105"
                             title={`Visit ${brand.name}`}
                           >
                             <Image
@@ -109,7 +109,7 @@ function SolutionCard({ solution, index }) {
                               alt={brand.name}
                               width={80}
                               height={28}
-                              className="h-6 w-auto max-w-full object-contain brightness-0 invert"
+                              className="h-7 w-auto max-w-full object-contain"
                             />
                           </Link>
                         ))}
@@ -130,7 +130,7 @@ function SolutionCard({ solution, index }) {
 
             <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-2">
               <button
-                className="text-white/60 text-[15px] flex items-center gap-1 font-semibold hover:text-white transition-colors"
+                className="py-3 -my-3 text-white/60 text-[15px] flex items-center gap-1 font-semibold hover:text-white transition-colors"
                 onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
               >
                 <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
@@ -141,7 +141,7 @@ function SolutionCard({ solution, index }) {
               <Link
                 href={`/solution/${solution.slug}`}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white/80 hover:text-white transition-colors group/link"
+                className="py-3 -my-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-white/80 hover:text-white transition-colors group/link"
               >
                 Learn More
                 <LucideIcons.ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" />

@@ -35,12 +35,22 @@ export default function Navbar({ data }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Mobile menu auto-close when navigating (handled via onClick on nav links)
+  // Mobile menu auto-close when navigating: onClick on every mobile link closes it,
+  // and this backstop closes it whenever the route changes (state adjusted during render,
+  // React's recommended alternative to calling setState inside an effect).
+  const [menuPathname, setMenuPathname] = useState(pathname);
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    setMobileOpen(false);
+  }
 
+  // Lock page scroll while the mobile menu is open. The lock goes on <html>: globals.css sets
+  // overflow-x on both html and body, so the browser ignores an overflow lock on body alone.
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    const root = document.documentElement;
+    root.style.overflow = mobileOpen ? 'hidden' : '';
     return () => {
-      document.body.style.overflow = '';
+      root.style.overflow = '';
     };
   }, [mobileOpen]);
 
@@ -77,7 +87,7 @@ export default function Navbar({ data }) {
             </Link>
 
             <motion.div
-              className="hidden xl:flex h-12 items-center gap-0.5 bg-[rgb(13,27,94)] rounded-full px-2.5 shadow-[0_4px_10px_rgba(0,0,0,0.25)]"
+              className="hidden lg:flex h-12 items-center gap-0.5 bg-[rgb(13,27,94)] rounded-full px-2.5 shadow-[0_4px_10px_rgba(0,0,0,0.25)]"
             >
               {navItems.map((item) => (
                 <motion.div
@@ -88,6 +98,7 @@ export default function Navbar({ data }) {
                 >
                   <Link
                     href={item.href}
+                    aria-current={pathname === item.href ? 'page' : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={`group relative inline-flex h-10 items-center px-5 rounded-full text-[13px] font-semibold transition-colors ${
                       pathname === item.href
@@ -110,7 +121,8 @@ export default function Navbar({ data }) {
               ))}
             </motion.div>
 
-            <div className="flex items-center justify-self-end gap-2">
+            {/* col-start-3 keeps this block in the right column even when the centre nav is hidden */}
+            <div className="col-start-3 flex items-center justify-self-end gap-2">
               <MotionLink
                 href="/contact"
                 onClick={() => setMobileOpen(false)}
@@ -125,9 +137,12 @@ export default function Navbar({ data }) {
               </MotionLink>
 
               <motion.button
+                type="button"
                 onClick={() => setMobileOpen(!mobileOpen)}
+                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileOpen}
                 whileTap={{ scale: 0.9 }}
-                className="xl:hidden p-2.5 text-[#111827] hover:bg-[#0a0b85] hover:text-white rounded-full transition-colors"
+                className="lg:hidden p-3 text-[#111827] hover:bg-[#0a0b85] hover:text-white rounded-full transition-colors"
               >
                 {mobileOpen ? <X size={22} /> : <Menu size={22} />}
               </motion.button>
@@ -159,6 +174,8 @@ export default function Navbar({ data }) {
                 >
                   <Link
                     href={item.href}
+                    aria-current={pathname === item.href ? 'page' : undefined}
+                    onClick={() => setMobileOpen(false)}
                     className={`text-2xl sm:text-3xl tracking-wide transition-colors ${
                       pathname === item.href ? 'text-[#0a0b85] font-bold' : 'text-[#111827] hover:text-[#0a0b85]'
                     }`}
@@ -169,6 +186,7 @@ export default function Navbar({ data }) {
               ))}
               <MotionLink
                 href="/contact"
+                onClick={() => setMobileOpen(false)}
                 whileTap={{ boxShadow: '0 6px 14px rgba(0,0,0,0.32)'}}
                 transition={{ duration: 0.12 }}
                 className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[#0a0b85] px-8 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(10,11,133,0.18)]"

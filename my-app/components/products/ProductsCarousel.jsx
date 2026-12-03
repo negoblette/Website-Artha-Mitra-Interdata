@@ -1,9 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function ProductsCarousel({ items = {} }) {
+  // Moving logos stop when the visitor asked the OS to reduce motion
+  const shouldReduceMotion = useReducedMotion();
   const data = Array.isArray(items) ? { images: items } : items || {};
   const logos = (data.images || []).map((item) =>
     typeof item === 'string'
@@ -28,7 +30,7 @@ export default function ProductsCarousel({ items = {} }) {
 
           <motion.div
             className="flex w-max items-center gap-12"
-            animate={{ x: ['0%', '-50%'] }}
+            animate={shouldReduceMotion ? undefined : { x: ['0%', '-50%'] }}
             transition={{ duration: 24, ease: 'linear', repeat: Infinity }}
           >
             {loopedLogos.map((item, index) => (

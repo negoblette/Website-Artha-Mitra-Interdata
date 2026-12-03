@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Our Events & \n Programs",
-    "description": "Stay connected with Artha Mitra Interadata's latest activities, training programs, and industry events. We actively participate in and organize initiatives that foster knowledge sharing, technology adoption, and community engagement in the IT security space.",
+    "description": "Stay connected with Artha Mitra Interdata's latest activities, training programs, and industry events. We actively participate in and organize initiatives that foster knowledge sharing, technology adoption, and community engagement in the IT security space.",
     "image": "/images/activities-hero.jpg"
   },
   "programs": {
@@ -47,28 +47,6 @@
         ],
         "name": "Partner Certification Training",
         "description": "Technical certification programs in collaboration with our principals — Juniper Networks, Barracuda, Rapid7 — to upskill IT professionals across Indonesia.",
-        "summaryLabel": "Part of AMI activities",
-        "focusLabel": "Focus:",
-        "focusText": "community engagement and professional development",
-        "detail": "This program is part of AMI's commitment to community engagement and professional development in the IT industry across Indonesia."
-      },
-      {
-        "images": [
-          "/images/activities.jpeg"
-        ],
-        "name": "Partner Certification Training",
-        "description": "Technical certification programs in collaboration with our principals — Juniper Networks, Barracuda, Rapid7 — to upskill IT professionals across Indonesia.",
-        "summaryLabel": "Part of AMI activities",
-        "focusLabel": "Focus:",
-        "focusText": "community engagement and professional development",
-        "detail": "This program is part of AMI's commitment to community engagement and professional development in the IT industry across Indonesia."
-      },
-      {
-        "images": [
-          "/images/activities.jpeg"
-        ],
-        "name": "IT Infrastructure Assessment",
-        "description": "On-site assessment programs helping organizations evaluate their current network infrastructure, identify vulnerabilities, and plan strategic upgrades for optimal performance.",
         "summaryLabel": "Part of AMI activities",
         "focusLabel": "Focus:",
         "focusText": "community engagement and professional development",

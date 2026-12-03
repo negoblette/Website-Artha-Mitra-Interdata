@@ -12,7 +12,7 @@ function SolutionColumn({ solutions }) {
   return (
     <div className="h-full min-h-0 flex flex-col px-4 sm:px-6 md:px-7 py-4 sm:py-5 md:py-6 border-b md:border-b-0 md:border-r border-[#dbdbdb]">
       <div className="sticky top-0 z-10 bg-white/92 backdrop-blur-sm pb-2 md:pb-3">
-        <p className="text-[9px] sm:text-[10px] font-bold tracking-[0.22em] text-black uppercase">Solutions</p>
+        <p className="text-[12px] sm:text-[12px] font-bold tracking-[0.22em] text-black uppercase">Solutions</p>
         <h3 className="mt-1.5 text-3xl sm:text-4xl md:text-5xl font-extrabold text-black">Infrastructure</h3>
       </div>
 
@@ -50,7 +50,7 @@ function SolutionColumn({ solutions }) {
                   >
                     <p className="text-[12px] text-black leading-snug mb-2">{solution.fullDescription}</p>
                     {solution.features && solution.features.length > 0 && (
-                      <div className="text-[10px] space-y-1 mb-2">
+                      <div className="text-[12px] space-y-1 mb-2">
                         {solution.features.map((feature, fi) => (
                           <div key={fi} className="flex items-start gap-1.5">
                             <span className="text-[#007f99] flex-shrink-0 mt-0.5">•</span>
@@ -85,7 +85,7 @@ function SolutionColumn({ solutions }) {
                     <Link
                       href={`/solution/${solution.slug}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex text-[11px] font-semibold text-[#0a0b85] hover:text-[#08096e] mt-2"
+                      className="inline-flex text-[12px] font-semibold text-[#0a0b85] hover:text-[#08096e] mt-2"
                     >
                       Learn More →
                     </Link>
@@ -97,7 +97,7 @@ function SolutionColumn({ solutions }) {
         })}
       </div>
 
-      <p className="text-center mt-2 md:mt-3 text-[9px] sm:text-[10px] font-bold text-black">tap to expand</p>
+      <p className="text-center mt-2 md:mt-3 text-[12px] sm:text-[12px] font-bold text-black">tap to expand</p>
     </div>
   );
 }
@@ -108,7 +108,7 @@ function ServicesColumn({ services }) {
   return (
     <div className="h-full min-h-0 flex flex-col px-4 sm:px-6 md:px-7 py-4 sm:py-5 md:py-6">
       <div className="sticky top-0 z-10 bg-white/92 backdrop-blur-sm pb-2 md:pb-3">
-        <p className="text-[9px] sm:text-[10px] font-bold tracking-[0.22em] text-black uppercase">Services</p>
+        <p className="text-[12px] sm:text-[12px] font-bold tracking-[0.22em] text-black uppercase">Services</p>
         <h3 className="mt-1.5 text-3xl sm:text-4xl md:text-5xl font-extrabold text-black">Professional</h3>
       </div>
 
@@ -155,7 +155,7 @@ function ServicesColumn({ services }) {
         })}
       </div>
 
-      <p className="text-center mt-2 md:mt-3 text-[9px] sm:text-[10px] font-bold text-black">tap to expand</p>
+      <p className="text-center mt-2 md:mt-3 text-[12px] sm:text-[12px] font-bold text-black">tap to expand</p>
     </div>
   );
 }

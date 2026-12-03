@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { listBackups, restoreBackup, purgeOldBackups } from '@/lib/content';
 import { revalidatePath } from 'next/cache';
+import { revalidateSite } from '@/lib/revalidateSite';
 import { SESSION_COOKIE, verifyAdminSessionToken } from '@/lib/adminAuth';
 import { rejectInvalidAdminHost } from '@/lib/adminHost';
 import { readJsonWithLimit, REQUEST_LIMITS } from '@/lib/requestLimits';
@@ -120,6 +121,8 @@ export async function POST(request) {
     for (const route of routes) {
       try { revalidatePath(route); } catch {}
     }
+    // Cached pages reference each other's content, so refresh every page after a restore.
+    revalidateSite();
 
     return NextResponse.json({ success: true, data: restored, _revalidated: routes });
   } catch (err) {

@@ -61,7 +61,7 @@ export default function ContactInfo({ contact, whatsapp }) {
                 </span>
               </h2>
 
-              <p className="mt-6 max-w-[485px] text-[16px] text-justify font-semibold leading-8 text-[#34415f] sm:text-[19px]">
+              <p className="mt-6 max-w-[485px] text-[16px] font-semibold leading-8 text-[#34415f] sm:text-[19px]">
                 We&apos;re here to help with questions, projects, and collaboration ideas.
                 Reach out through the channel that feels most comfortable for you.
               </p>
@@ -84,7 +84,7 @@ export default function ContactInfo({ contact, whatsapp }) {
                       <span className="block text-[16px] font-semibold uppercase tracking-[0.3em] text-[#2f54eb]">
                         Email
                       </span>
-                      <span className="mt-1 block break-all select-text text-[23px] font-bold leading-[1.15] sm:text-[25px]">
+                      <span className="mt-1 block select-text text-[19px] font-bold leading-[1.15] [overflow-wrap:anywhere] min-[400px]:text-[23px] sm:text-[25px]">
                         {contact?.email}
                       </span>
                     </span>
@@ -105,7 +105,7 @@ export default function ContactInfo({ contact, whatsapp }) {
                       <span className="block text-[16px] font-semibold uppercase tracking-[0.3em] text-[#2f54eb]">
                         Phone
                       </span>
-                      <span className="mt-1 block select-text text-[23px] font-bold leading-[1.15] sm:text-[25px]">
+                      <span className="mt-1 block select-text whitespace-nowrap text-[19px] font-bold leading-[1.15] min-[400px]:text-[23px] sm:text-[25px]">
                         {contact?.phone}
                       </span>
                     </span>

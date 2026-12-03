@@ -9,7 +9,9 @@ import NewsSection from '@/components/home/NewsSection';
 import ContactSection from '@/components/home/ContactSection';
 import WhatsAppButton from '@/components/WhatsAppButton';
 
-export const dynamic = 'force-dynamic';
+// Cached page (ISR): re-rendered at most every 60 seconds, and immediately when content is saved
+// in the admin (see lib/revalidateSite.js). Replaces force-dynamic, which rendered every visit from scratch.
+export const revalidate = 60;
 
 export default async function Home() {
   const homepageData = getContent('homepage');

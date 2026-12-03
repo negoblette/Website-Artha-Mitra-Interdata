@@ -8,6 +8,7 @@ import { logContentUpdate, logRateLimitHit, logApiError } from '@/lib/auditLogge
 import { readJsonWithLimit, REQUEST_LIMITS } from '@/lib/requestLimits';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { resolveReferences } from '@/lib/referenceResolver';
+import { revalidateSite } from '@/lib/revalidateSite';
 
 
 const VALID_FILES = ['global', 'homepage', 'about', 'solution', 'products', 'activities', 'insight'];
@@ -187,6 +188,9 @@ export async function PUT(request) {
       try { revalidatePath(`/solution/${sol.slug}`); } catch {}
     }
   }
+
+  // Pages are cached (revalidate = 60) and content files reference each other, so refresh every page.
+  revalidateSite();
 
   return NextResponse.json({ ...updated, _revalidated: routes });
 }

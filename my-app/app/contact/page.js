@@ -2,7 +2,9 @@ import { getContent } from '@/lib/content';
 import ContactHero from '@/components/contact/ContactHero';
 import ContactInfo from '@/components/contact/ContactInfo';
 
-export const dynamic = 'force-dynamic';
+// Cached page (ISR): re-rendered at most every 60 seconds, and immediately when content is saved
+// in the admin (see lib/revalidateSite.js). Replaces force-dynamic, which rendered every visit from scratch.
+export const revalidate = 60;
 
 export const metadata = {
   title: 'Contact Us — Artha Mitra Interdata',

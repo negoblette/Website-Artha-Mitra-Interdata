@@ -52,20 +52,20 @@ function EventCard({ event, index, flippedCards, toggleFlip }) {
 
             <div className="relative flex min-h-[250px] flex-col p-5 sm:min-h-[270px] sm:p-6">
               <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(10,11,133,0.22),transparent)]" />
-              <span className="inline-flex w-fit rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.06)]">
+              <span className="inline-flex w-fit rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.26em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.06)]">
                 {event.category}
               </span>
               <h4 className="mt-3 text-[1rem] font-bold tracking-tight text-[#111827] transition-colors group-hover:text-[#0a0b85] sm:text-[1.02rem]">
                 {event.name}
               </h4>
-              <p className="mt-2 max-w-xl text-justify text-sm font-medium leading-6 text-[#111827]/72 line-clamp-4">
+              <p className="mt-2 max-w-xl text-sm font-medium leading-6 text-[#111827]/72 line-clamp-4">
                 {event.description}
               </p>
               <div className="mt-auto pt-6">
                 <button
                   type="button"
                   onClick={() => toggleFlip(index)}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#0a0b85] transition-colors hover:text-[#111827]"
+                  className="py-3 -my-3 inline-flex items-center gap-2 text-sm font-semibold text-[#0a0b85] transition-colors hover:text-[#111827]"
                   aria-pressed={isFlipped}
                   aria-label={isFlipped ? `Show front of ${event.name}` : `Flip ${event.name} card`}
                 >
@@ -79,7 +79,7 @@ function EventCard({ event, index, flippedCards, toggleFlip }) {
           {/* Sisi belakang kartu: ringkasan detail event dan tombol kembali ke sisi depan. */}
           <div className="absolute inset-0 overflow-hidden rounded-[1.85rem] border border-[#0a0b85]/15 bg-[linear-gradient(135deg,#0a0b85_0%,#0f1aa8_45%,#111827_100%)] p-5 text-white shadow-[0_24px_70px_rgba(15,23,42,0.16)] [transform:rotateY(180deg)] [backface-visibility:hidden] sm:p-6">
               <div className="flex h-full flex-col">
-              <span className="inline-flex w-fit rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-white/90">
+              <span className="inline-flex w-fit rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.26em] text-white/90">
                 Event Details
               </span>
 

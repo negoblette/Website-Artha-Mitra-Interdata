@@ -16,7 +16,7 @@ export default function WhatsAppButton({ phoneNumber }) {
       transition={{ delay: 1, type: 'spring', stiffness: 260, damping: 20 }}
     >
       {/* Pulse ring */}
-      <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-20" />
+      <span className="absolute inset-0 rounded-full bg-[#25D366] motion-safe:animate-ping opacity-20" />
 
       {/* WhatsApp icon */}
       <svg viewBox="0 0 24 24" fill="white" className="w-7 h-7 relative z-10">

@@ -1,9 +1,26 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Newspaper, ChevronDown, Calendar, ExternalLink } from 'lucide-react';
-import AnimatedSection from '@/components/AnimatedSection';
+import AnimatedSection from '@/components/AnimatedSection';
+
+// Cards per page by breakpoint. Subscribing to media queries (instead of every resize event) means the
+// current page is no longer reset to 1 when a phone's address bar shows or hides while scrolling.
+const PAGE_SIZE_QUERIES = [["(min-width: 1024px)",6]];
+const SMALLEST_PAGE_SIZE = 4;
+
+function getPageSize() {
+  const match = PAGE_SIZE_QUERIES.find(([query]) => window.matchMedia(query).matches);
+  return match ? match[1] : SMALLEST_PAGE_SIZE;
+}
+
+function subscribePageSize(callback) {
+  const mediaQueries = PAGE_SIZE_QUERIES.map(([query]) => window.matchMedia(query));
+  mediaQueries.forEach((mq) => mq.addEventListener('change', callback));
+  return () => mediaQueries.forEach((mq) => mq.removeEventListener('change', callback));
+}
+
 
 const EXPANDED_NEWS_CONTENT_HEIGHT = 240;
 const NEWS_SOURCE_ROW_HEIGHT = 44;
@@ -32,11 +49,11 @@ function NewsCard({ item, index }) {
           {/* Konten utama kartu news: kategori, tanggal, judul, ringkasan, dan detail expand. */}
           <div className="relative flex flex-1 flex-col">
             <div className="flex items-center gap-3 mb-3">
-              <span className="glass-card items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-sm">
+              <span className="glass-card items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wider text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-sm">
                 {item.category}
               </span>
               {item.date && (
-                <span className="flex items-center gap-1 text-[10px] text-white/88">
+                <span className="flex items-center gap-1 text-[12px] text-white/88">
                   <Calendar className="w-3 h-3" />
                   {new Date(item.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                 </span>
@@ -76,7 +93,7 @@ function NewsCard({ item, index }) {
                         style={{ height: NEWS_SOURCE_ROW_HEIGHT }}
                       >
                         {item.source && (
-                          <span className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-[#dbeafe]/30 bg-[#dbeafe]/18 px-3 py-2 text-[11px] font-semibold text-white shadow-[0_10px_24px_rgba(8,9,110,0.2)] backdrop-blur-md">
+                          <span className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-[#dbeafe]/30 bg-[#dbeafe]/18 px-3 py-2 text-[12px] font-semibold text-white shadow-[0_10px_24px_rgba(8,9,110,0.2)] backdrop-blur-md">
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/18">
                               <ExternalLink className="h-3 w-3 text-[#eff6ff]" />
                             </span>
@@ -114,9 +131,9 @@ function NewsCard({ item, index }) {
 export default function InsightNewsSection({ data }) {
   // State filter kategori, pagination news, dan pagination daftar kategori.
   const [activeCategory, setActiveCategory] = useState('All');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
   const [categoryPage, setCategoryPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(6);
+  const itemsPerPage = useSyncExternalStore(subscribePageSize, getPageSize, () => 6);
   const categoriesPerPage = 5;
 
   // Normalisasi item news: hanya item berslug yang dipakai, lalu dedupe berdasarkan slug.
@@ -150,28 +167,13 @@ export default function InsightNewsSection({ data }) {
 
   // Hitung halaman news dan ambil item yang tampil di halaman aktif.
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
+  // Keep the page valid when the page size changes (e.g. rotating a tablet)
+  const currentPage = Math.min(requestedPage, totalPages);
   const paginatedItems = filteredItems.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage,
   );
 
-  // Atur jumlah kartu news per halaman berdasarkan ukuran viewport.
-  useEffect(() => {
-    const updateItemsPerPage = () => {
-      if (window.innerWidth >= 1024) {
-        setItemsPerPage(6);
-        return;
-      }
-
-      setItemsPerPage(4);
-      setCurrentPage(1);
-    };
-
-    updateItemsPerPage();
-    window.addEventListener('resize', updateItemsPerPage);
-
-    return () => window.removeEventListener('resize', updateItemsPerPage);
-  }, []);
 
   return (
     <section className="relative py-24 overflow-hidden">
@@ -208,7 +210,7 @@ export default function InsightNewsSection({ data }) {
 
         {/* Filter kategori news, termasuk pagination kategori jika jumlahnya panjang. */}
         <div className="mb-8">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#010268]/70 sm:text-xs">
+          <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#010268]/70 sm:text-xs">
             Categorized by news topic
           </p>
 
@@ -224,7 +226,7 @@ export default function InsightNewsSection({ data }) {
                     setActiveCategory(category);
                     setCurrentPage(1);
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                  className={`rounded-full border px-3 py-2.5 sm:py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                     isActive
                       ? 'border-[#010268] bg-[#010268] text-white'
                       : 'border-[#010268]/10 bg-white text-[#010268] hover:bg-[#f3f5ff]'
@@ -242,7 +244,7 @@ export default function InsightNewsSection({ data }) {
                   type="button"
                   onClick={() => setCategoryPage((page) => Math.max(1, page - 1))}
                   disabled={categoryPage === 1}
-                  className="rounded-full border border-white/50 bg-[#010268] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#2d2e7d] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-white/50 bg-[#010268] px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#2d2e7d] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Prev
                 </button>
@@ -251,7 +253,7 @@ export default function InsightNewsSection({ data }) {
                   type="button"
                   onClick={() => setCategoryPage((page) => Math.min(totalCategoryPages, page + 1))}
                   disabled={categoryPage === totalCategoryPages}
-                  className="rounded-full border border-white/50 bg-[#010268] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#2d2e7d] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-white/50 bg-[#010268] px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-[#2d2e7d] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -288,7 +290,7 @@ export default function InsightNewsSection({ data }) {
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`h-9 min-w-9 rounded-full px-3 text-xs font-semibold transition-colors ${
+                    className={`h-10 min-w-10 sm:h-9 sm:min-w-9 rounded-full px-3 text-xs font-semibold transition-colors ${
                       isActive
                         ? 'bg-[#010268] text-white'
                         : 'border border-[#010268]/10 bg-white text-[#010268] hover:bg-[#f3f5ff]'

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { readFile, writeFile} from 'fs/promises';
 import { join } from 'path';
+import { revalidateSite } from '@/lib/revalidateSite';
 
 
 
@@ -44,6 +45,8 @@ export async function POST(request) {
 
         //saving to file
         await writeFile(PRODUCTS_FILE, JSON.stringify(products, null, 2));
+        // Pages are cached; refresh them so the new brand appears right away.
+        revalidateSite();
 
         //response success
         return NextResponse.json({

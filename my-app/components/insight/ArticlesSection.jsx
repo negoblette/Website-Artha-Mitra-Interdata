@@ -1,9 +1,26 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ChevronDown, Tag, User, Calendar } from 'lucide-react';
 import AnimatedSection from '@/components/AnimatedSection';
-import Image from 'next/image';
+import Image from 'next/image';
+
+// Cards per page by breakpoint. Subscribing to media queries (instead of every resize event) means the
+// current page is no longer reset to 1 when a phone's address bar shows or hides while scrolling.
+const PAGE_SIZE_QUERIES = [["(min-width: 1280px)",3],["(min-width: 640px)",2]];
+const SMALLEST_PAGE_SIZE = 1;
+
+function getPageSize() {
+  const match = PAGE_SIZE_QUERIES.find(([query]) => window.matchMedia(query).matches);
+  return match ? match[1] : SMALLEST_PAGE_SIZE;
+}
+
+function subscribePageSize(callback) {
+  const mediaQueries = PAGE_SIZE_QUERIES.map(([query]) => window.matchMedia(query));
+  mediaQueries.forEach((mq) => mq.addEventListener('change', callback));
+  return () => mediaQueries.forEach((mq) => mq.removeEventListener('change', callback));
+}
+
 
 const EXPANDED_CONTENT_HEIGHT = 240;
 const ARTICLE_AUTHOR_ROW_HEIGHT = 36;
@@ -44,11 +61,11 @@ function ArticleCard({ item }) {
           <div className="relative flex flex-1 flex-col p-5 sm:p-6">
             <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(10,11,133,0.22),transparent)]" />
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex w-fit rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.06)]">
+              <span className="inline-flex w-fit rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.26em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.06)]">
                 {item.category}
               </span>
               {item.date && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#0a0b85]/10 bg-white/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.05)] backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#0a0b85]/10 bg-white/85 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.05)] backdrop-blur-sm">
                   <Calendar className="h-3 w-3" />
                   {new Date(item.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                 </span>
@@ -82,7 +99,7 @@ function ArticleCard({ item }) {
                       style={{ height: ARTICLE_AUTHOR_ROW_HEIGHT }}
                     >
                       {item.author && (
-                        <span className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-white/18 bg-white/14 px-3 py-1.5 text-[11px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-sm">
+                        <span className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-white/18 bg-white/14 px-3 py-1.5 text-[12px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-sm">
                           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/18">
                             <User className="h-3 w-3 text-[#eff6ff]" />
                           </span>
@@ -95,7 +112,7 @@ function ArticleCard({ item }) {
                       style={{ minHeight: ARTICLE_TAGS_ROW_HEIGHT }}
                     >
                       {item.tags && item.tags.length > 0 && (
-                        <span className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-white/18 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-sm">
+                        <span className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-white/18 bg-white/10 px-3 py-1.5 text-[12px] font-medium text-white/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-sm">
                           <Tag className="h-3 w-3 shrink-0 text-[#dbeafe]" />
                           <span className="truncate">{item.tags.join(', ')}</span>
                         </span>
@@ -109,7 +126,7 @@ function ArticleCard({ item }) {
             {/* Tombol toggle untuk membuka atau menutup detail artikel. */}
             <div className="mt-auto pt-6">
               <button
-                className="inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-white"
+                className="py-3 -my-3 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-white"
                 onClick={(e) => {
                   e.stopPropagation();
                   setExpanded((current) => !current);
@@ -160,11 +177,11 @@ function FeaturedArticle({ item }) {
         {/* Area teks headline: kategori, tanggal, judul, ringkasan, author, dan tags. */}
         <div className="flex flex-col justify-center px-1 py-2 sm:px-2 lg:pr-6">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex w-fit rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.06)]">
+            <span className="inline-flex w-fit rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.26em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.06)]">
               {item.category}
             </span>
             {item.date && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#0a0b85]/10 bg-white/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.05)] backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#0a0b85]/10 bg-white/85 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#0a0b85] shadow-[0_8px_18px_rgba(10,11,133,0.05)] backdrop-blur-sm">
                 <Calendar className="h-3 w-3" />
                 {new Date(item.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
               </span>
@@ -203,9 +220,9 @@ function FeaturedArticle({ item }) {
 export default function ArticlesSection({ data }) {
   // State filter kategori, pagination artikel, dan pagination daftar kategori.
   const [activeCategory, setActiveCategory] = useState('All');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
   const [categoryPage, setCategoryPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(3);
+  const itemsPerPage = useSyncExternalStore(subscribePageSize, getPageSize, () => 3);
   const categoriesPerPage = 5;
 
   // Normalisasi item artikel: hanya item berslug yang dipakai, lalu dedupe berdasarkan slug.
@@ -239,6 +256,8 @@ export default function ArticlesSection({ data }) {
 
   // Hitung halaman artikel dan ambil item yang tampil di halaman aktif.
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
+  // Keep the page valid when the page size changes (e.g. rotating a tablet)
+  const currentPage = Math.min(requestedPage, totalPages);
   const paginatedItems = filteredItems.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage,
@@ -247,28 +266,6 @@ export default function ArticlesSection({ data }) {
   // Headline ditampilkan sebagai artikel unggulan di atas daftar artikel.
   const headlineItem = data?.headline;
 
-  // Atur jumlah kartu artikel per halaman berdasarkan ukuran viewport.
-  useEffect(() => {
-    const updateItemsPerPage = () => {
-      if (window.innerWidth >= 1280) {
-        setItemsPerPage(3);
-        return;
-      }
-
-      if (window.innerWidth >= 640) {
-        setItemsPerPage(2);
-        return;
-      }
-
-      setItemsPerPage(1);
-      setCurrentPage(1);
-    };
-
-    updateItemsPerPage();
-    window.addEventListener('resize', updateItemsPerPage);
-
-    return () => window.removeEventListener('resize', updateItemsPerPage);
-  }, []);
 
   // Ubah kategori aktif saat tombol filter diklik.
   const handleCategoryChange = (category) => {
@@ -317,7 +314,7 @@ export default function ArticlesSection({ data }) {
 
         {/* Filter kategori artikel, termasuk pagination kategori jika jumlahnya panjang. */}
         <div className="relative z-10 mb-8">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#010268]/70 sm:text-xs">
+          <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#010268]/70 sm:text-xs">
             Categorized by article topic
           </p>
 
@@ -330,7 +327,7 @@ export default function ArticlesSection({ data }) {
                   key={category}
                   type="button"
                   onClick={() => handleCategoryChange(category)}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                  className={`rounded-full border px-3 py-2.5 sm:py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                     isActive
                       ? 'border-[#010268] bg-[#010268] text-white'
                       : 'border-[#010268]/10 bg-white text-[#010268] hover:bg-[#f3f5ff]'
@@ -348,7 +345,7 @@ export default function ArticlesSection({ data }) {
                   type="button"
                   onClick={() => setCategoryPage((page) => Math.max(1, page - 1))}
                   disabled={categoryPage === 1}
-                  className="rounded-full border border-[#010268]/10 bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#010268] transition-colors hover:bg-[#f3f5ff] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-[#010268]/10 bg-white px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#010268] transition-colors hover:bg-[#f3f5ff] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Prev
                 </button>
@@ -357,7 +354,7 @@ export default function ArticlesSection({ data }) {
                   type="button"
                   onClick={() => setCategoryPage((page) => Math.min(totalCategoryPages, page + 1))}
                   disabled={categoryPage === totalCategoryPages}
-                  className="rounded-full border border-[#010268]/10 bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#010268] transition-colors hover:bg-[#f3f5ff] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-[#010268]/10 bg-white px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#010268] transition-colors hover:bg-[#f3f5ff] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -400,7 +397,7 @@ export default function ArticlesSection({ data }) {
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`h-9 min-w-9 rounded-full px-3 text-xs font-semibold transition-colors ${
+                    className={`h-10 min-w-10 sm:h-9 sm:min-w-9 rounded-full px-3 text-xs font-semibold transition-colors ${
                       isActive
                         ? 'bg-[#010268] text-white'
                         : 'border border-[#010268]/10 bg-white text-[#010268] hover:bg-[#f3f5ff]'

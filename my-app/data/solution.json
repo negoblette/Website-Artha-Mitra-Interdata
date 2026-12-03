@@ -22,9 +22,9 @@
       ],
       "brands": [
         {
-          "name": "Juniper Networks",
-          "logo": "/images/principals/juniper.png",
-          "website": "https://www.juniper.net"
+          "name": "HPE Juniper Networking",
+          "logo": "/images/principals/hpe-juniper-networking.png",
+          "website": "https://www.hpe.com/us/en/products/networking.html"
         },
         {
           "name": "Fortinet",
@@ -86,9 +86,9 @@
           "website": "https://www.fortinet.com"
         },
         {
-          "name": "Juniper Networks",
-          "logo": "/images/principals/juniper.png",
-          "website": "https://www.juniper.net"
+          "name": "HPE Juniper Networking",
+          "logo": "/images/principals/hpe-juniper-networking.png",
+          "website": "https://www.hpe.com/us/en/products/networking.html"
         },
         {
           "name": "DAS Security",
@@ -118,13 +118,13 @@
       ],
       "brands": [
         {
-          "name": "CyberArk",
-          "logo": "/images/principals/cyberark.png",
-          "website": "https://www.cyberark.com"
+          "name": "Idira",
+          "logo": "/images/principals/idira.png",
+          "website": "https://www.paloaltonetworks.com/idira"
         },
         {
           "name": "GTB Technologies",
-          "logo": "/images/principals/gtb.png",
+          "logo": "/images/principals/gtb-technologies-black.png",
           "website": "https://gttb.com"
         }
       ]
@@ -204,13 +204,13 @@
       ],
       "brands": [
         {
-          "name": "CyberArk",
-          "logo": "/images/principals/cyberark.png",
-          "website": "https://www.cyberark.com"
+          "name": "Idira",
+          "logo": "/images/principals/idira.png",
+          "website": "https://www.paloaltonetworks.com/idira"
         },
         {
           "name": "GTB Technologies",
-          "logo": "/images/principals/gtb.png",
+          "logo": "/images/principals/gtb-technologies-black.png",
           "website": "https://gttb.com"
         }
       ]
@@ -236,9 +236,9 @@
           "website": "https://www.paloaltonetworks.com"
         },
         {
-          "name": "CyberArk",
-          "logo": "/images/principals/cyberark.png",
-          "website": "https://www.cyberark.com"
+          "name": "Idira",
+          "logo": "/images/principals/idira.png",
+          "website": "https://www.paloaltonetworks.com/idira"
         },
         {
           "name": "Fortinet",

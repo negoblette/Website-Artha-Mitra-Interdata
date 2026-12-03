@@ -43,7 +43,7 @@ function NewsTimelineItems({ item, index, isActive}) {
           {item.title}
         </h3>
 
-        <p className="mt-2 sm:mt-3 max-w-full text-sm sm:text-lg font-medium leading-[1.5] sm:leading-[1.65] text-[#505a78] text-justify">
+        <p className="mt-2 sm:mt-3 max-w-full text-sm sm:text-lg font-medium leading-[1.5] sm:leading-[1.65] text-[#505a78]">
           {item.excerpt}
         </p>
 
@@ -124,7 +124,7 @@ export default function NewsSection({ data }) {
 
             {/* Content */}
             <div className="p-4 sm:p-8 lg:p-9">
-              <span className ="inline-flex rounded-full bg-[#edf3ff] px-3 py-1 text-[0.625rem] sm:text-xs font-black uppercase tracking-[0.08em] text-[#2554f4]">
+              <span className ="inline-flex rounded-full bg-[#edf3ff] px-3 py-1 text-[0.75rem] sm:text-xs font-black uppercase tracking-[0.08em] text-[#2554f4]">
                 Featured Article
               </span>
 
@@ -132,7 +132,7 @@ export default function NewsSection({ data }) {
                 {featured?.title || 'Featured Article'}
               </h3>
 
-              <p className="mt-3 sm:mt-4 text-sm sm:text-lg font-medium leading-[1.6] sm:leading-[1.7] text-[#515b79] text-justify">
+              <p className="mt-3 sm:mt-4 text-sm sm:text-lg font-medium leading-[1.6] sm:leading-[1.7] text-[#515b79]">
                 {featured?.excerpt || 'Default excerpt...'}
               </p>
             </div>

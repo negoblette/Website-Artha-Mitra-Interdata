@@ -33,7 +33,7 @@ export default function SolutionDetailClient({ solution, allSolutions }) {
           >
             <Link
               href="/solution"
-              className="inline-flex items-center gap-2 text-sm text-[#111827] hover:text-[#111827] transition-colors mb-8"
+              className="inline-flex items-center gap-2 py-3 -mt-3 mb-5 text-sm text-[#111827] hover:text-[#111827] transition-colors"
             >
               <LucideIcons.ArrowLeft className="w-4 h-4" />
               Back to Solutions

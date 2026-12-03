@@ -89,21 +89,6 @@
             }
           },
           {
-            "_visible": false,
-            "_ref": {
-              "source": "solution.json",
-              "path": "solutions",
-              "match": {
-                "slug": "network-performance-monitoring"
-              },
-              "displayFields": [
-                "slug",
-                "name",
-                "shortDescription"
-              ]
-            }
-          },
-          {
             "_ref": {
               "source": "solution.json",
               "path": "solutions",

@@ -34,7 +34,7 @@ function ProgramCard({ program, index }) {
               <div className="absolute inset-y-0 right-[-17px] z-0 hidden w-[72px] bg-white [clip-path:polygon(24%_0%,100%_0%,76%_100%,0%_100%)] xl:block" />
 
               <div className="relative z-10 max-w-xl space-y-4 sm:space-y-5">
-                {/* <span className="inline-flex rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-[#0a0b85] sm:text-xs">
+                {/* <span className="inline-flex rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-1 text-[12px] font-black uppercase tracking-[0.16em] text-[#0a0b85] sm:text-xs">
                   Program
                 </span> */}
 
@@ -42,11 +42,11 @@ function ProgramCard({ program, index }) {
                   {program.name}
                 </h3>
 
-                <p className={`max-w-xl text-[13px] mb-10 text-justify font-medium leading-6 text-[#111827]/72 sm:text-sm ${expanded ? '' : 'line-clamp-4 sm:line-clamp-4'}`}>
+                <p className={`max-w-xl text-[13px] mb-10 font-medium leading-6 text-[#111827]/72 sm:text-sm ${expanded ? '' : 'line-clamp-4 sm:line-clamp-4'}`}>
                   {program.description}
                 </p>
 
-                {/* <div className="space-y-2 rounded-[1.15rem] border border-[#0a0b85]/8 bg-[#f8faff] px-4 py-3 text-[11px] text-[#29324f] sm:text-sm">
+                {/* <div className="space-y-2 rounded-[1.15rem] border border-[#0a0b85]/8 bg-[#f8faff] px-4 py-3 text-[12px] text-[#29324f] sm:text-sm">
                   <p className="font-bold leading-5 text-[rgb(13,27,94)]">{program.summaryLabel}</p>
                   <p className="leading-6">
                     <span className="font-semibold text-[#00a86b]">{program.focusLabel}</span>{' '}
@@ -58,7 +58,7 @@ function ProgramCard({ program, index }) {
               {/* Tombol toggle untuk menampilkan detail tambahan program. */}
               <div className="relative z-10 mt-10 mb-6 flex flex-wrap items-center gap-3 sm:mt-6">
                 <button
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0a0b85] sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0a0b85]/10 bg-[#eef3ff] px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0a0b85] sm:w-auto"
                   onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
                 >
                   <span>{expanded ? 'Hide Details' : 'Explore Details'}</span>
@@ -185,7 +185,7 @@ export default function ProgramsSection({ data }) {
                   <button
                     key={page}
                     onClick={() => setCurrentPage(page)}
-                    className={`h-9 min-w-9 rounded-full px-3 text-xs font-semibold ${
+                    className={`h-10 min-w-10 sm:h-9 sm:min-w-9 rounded-full px-3 text-xs font-semibold ${
                       isActive
                         ? 'bg-[#010268] text-white'
                         : 'border border-[#010268]/10 bg-white text-[#010268]'

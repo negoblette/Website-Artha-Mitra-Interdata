@@ -6,10 +6,10 @@
   },
   "brands": [
     {
-      "name": "CyberArk",
+      "name": "Idira",
       "slug": "cyberark",
-      "logo": "/images/principals/cyberark.png",
-      "website": "https://www.cyberark.com",
+      "logo": "/images/principals/idira.png",
+      "website": "https://www.paloaltonetworks.com/idira",
       "description": "Identity security for human, machine, and AI identities with intelligent privilege controls.",
       "solutions": [
         {
@@ -73,10 +73,10 @@
       ]
     },
     {
-      "name": "Juniper Networks",
+      "name": "HPE Juniper Networking",
       "slug": "juniper",
-      "logo": "/images/principals/juniper.png",
-      "website": "https://www.juniper.net",
+      "logo": "/images/principals/hpe-juniper-networking.png",
+      "website": "https://www.hpe.com/us/en/products/networking.html",
       "description": "AI-native networking for campus, branch, data center, WAN, and security operations.",
       "solutions": [
         {
@@ -165,7 +165,7 @@
     {
       "name": "GTB Technologies",
       "slug": "gtb-technology",
-      "logo": "/images/principals/gtb.png",
+      "logo": "/images/principals/gtb-technologies-black.png",
       "website": "https://gttb.com",
       "description": "Enterprise DLP, data discovery, classification, and content-aware policy enforcement.",
       "solutions": [
@@ -228,8 +228,8 @@
     "subtitle": "Artha Mitra Interdata",
     "images": [
       {
-        "name": "CyberArk",
-        "logo": "/images/principals/cyberark.png"
+        "name": "Idira",
+        "logo": "/images/principals/idira.png"
       },
       {
         "name": "Palo Alto Networks",
@@ -240,8 +240,8 @@
         "logo": "/images/principals/fortinet.png"
       },
       {
-        "name": "Juniper Networks",
-        "logo": "/images/principals/juniper.png"
+        "name": "HPE Juniper Networking",
+        "logo": "/images/principals/hpe-juniper-networking.png"
       },
       {
         "name": "Rapid7",
@@ -265,7 +265,7 @@
       },
       {
         "name": "GTB Technologies",
-        "logo": "/images/principals/gtb.png"
+        "logo": "/images/principals/gtb-technologies-black.png"
       },
       {
         "name": "Genians",

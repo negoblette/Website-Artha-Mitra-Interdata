@@ -7,15 +7,39 @@ export default function WaveCanvas() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Performance: same waves and colours as before, but
+    // - animation starts only after the page has loaded (keeps the main thread free while loading),
+    // - capped at ~30 fps with time-based speed (the waves move slowly, so it looks the same),
+    // - curves sampled every 3–4 px instead of 2 px,
+    // - paused while the hero is off screen or the tab is hidden, static with reduced motion.
+    const FRAME_MS = 1000 / 30;
+    const SPEED_PER_SECOND = 0.36; // previous speed: t += 0.006 per frame at 60 fps
     let t = 0;
-    let animId;
+    let step = 3;
+    let animId = null;
+    let lastTime = 0;
+    let started = false;
+    let isOnScreen = true;
+    let resizeTimer = null;
+    let startTimer = null;
+    let idleId = null;
 
     function resize() {
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
+      step = canvas.width < 768 ? 4 : 3;
     }
     resize();
-    window.addEventListener('resize', resize);
+
+    function handleResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resize();
+        drawFrame();
+      }, 150);
+    }
+    window.addEventListener('resize', handleResize);
 
     function drawDotGrid(t) {
       const cols = 14, rows = 10;
@@ -34,13 +58,12 @@ export default function WaveCanvas() {
       }
     }
 
-    function animate() {
+    function drawFrame() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      t += 0.006;
       const W = canvas.width, H = canvas.height;
 
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 2) {
+      for (let x = 0; x <= W; x += step) {
         const nx = x / W;
         const y = H * 0.52
           + Math.sin(nx * Math.PI * 1.8 + t * 0.55) * H * 0.18
@@ -53,7 +76,7 @@ export default function WaveCanvas() {
       ctx.fill();
 
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 2) {
+      for (let x = 0; x <= W; x += step) {
         const nx = x / W;
         const y = H * 0.38
           + Math.sin(nx * Math.PI * 2.4 + t * 0.7 + 1.1) * H * 0.20
@@ -66,7 +89,7 @@ export default function WaveCanvas() {
       ctx.fill();
 
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 2) {
+      for (let x = 0; x <= W; x += step) {
         const nx = x / W;
         const bias = Math.pow(1 - nx, 1.4) * H * 0.28;
         const y = H * 0.60 + bias
@@ -80,7 +103,7 @@ export default function WaveCanvas() {
       ctx.fill();
 
     //   ctx.beginPath();
-    //   for (let x = 0; x <= W; x += 2) {
+    //   for (let x = 0; x <= W; x += step) {
     //     const nx = (x - W * 0.45) / (W * 0.55);
     //     const y = H * 0.10
     //       + Math.sin(nx * Math.PI * 2.0 + t * 0.6 + 3.5) * H * 0.10
@@ -102,7 +125,7 @@ export default function WaveCanvas() {
         const phase1 = t * (0.4 + progress * 0.3) + i * 0.22;
         const phase2 = t * (0.3 - progress * 0.15) + i * 0.35;
         ctx.beginPath();
-        for (let x = 0; x <= W; x += 2) {
+        for (let x = 0; x <= W; x += step) {
           const nx = x / W;
           const y = baseY
             + Math.sin(nx * Math.PI * freq1 + phase1) * amp1
@@ -116,7 +139,7 @@ export default function WaveCanvas() {
       }
 
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 2) {
+      for (let x = 0; x <= W; x += step) {
         const nx = x / W;
         const y = H * 0.28 + nx * H * 0.25
           + Math.sin(nx * Math.PI * 2.5 + t * 0.6) * H * 0.08
@@ -128,14 +151,61 @@ export default function WaveCanvas() {
       ctx.stroke();
 
       drawDotGrid(t);
-      animId = requestAnimationFrame(animate);
     }
 
-    animate();
+    function loop(now) {
+      animId = requestAnimationFrame(loop);
+      if (!lastTime) lastTime = now;
+      const elapsed = now - lastTime;
+      if (elapsed < FRAME_MS) return;
+      t += SPEED_PER_SECOND * Math.min(elapsed, 100) / 1000;
+      lastTime = now;
+      drawFrame();
+    }
+
+    function stop() {
+      if (animId !== null) cancelAnimationFrame(animId);
+      animId = null;
+      lastTime = 0;
+    }
+
+    function sync() {
+      const shouldRun = started && isOnScreen && document.visibilityState === 'visible' && !reducedMotion.matches;
+      if (shouldRun && animId === null) animId = requestAnimationFrame(loop);
+      if (!shouldRun) stop();
+    }
+
+    // First frame right away (static), animation once the page is loaded and the browser is idle.
+    drawFrame();
+    const begin = () => {
+      started = true;
+      sync();
+    };
+    const scheduleStart = () => {
+      if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(begin, { timeout: 1500 });
+      else startTimer = setTimeout(begin, 300);
+    };
+    if (document.readyState === 'complete') scheduleStart();
+    else window.addEventListener('load', scheduleStart, { once: true });
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isOnScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+    reducedMotion.addEventListener('change', sync);
 
     return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
+      stop();
+      clearTimeout(resizeTimer);
+      clearTimeout(startTimer);
+      if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      window.removeEventListener('load', scheduleStart);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      reducedMotion.removeEventListener('change', sync);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 

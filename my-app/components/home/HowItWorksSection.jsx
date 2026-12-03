@@ -92,7 +92,7 @@ export default function HowItWorksSection({ data }) {
             <h3 className="max-w-none text-xl sm:text-3xl font-black leading-[1.18] tracking-[-0.04em] text-[#0d1364] lg:text-[2.25rem]">
               {left.title}
             </h3>
-            <p className="mt-4 sm:mt-6 max-w-none text-black font-semibold text-sm sm:text-lg leading-[1.5] text-[#111827] text-justify">
+            <p className="mt-4 sm:mt-6 max-w-none text-black font-semibold text-sm sm:text-lg leading-[1.5] text-[#111827]">
               {left.description}
             </p>
           </article>
@@ -156,7 +156,7 @@ export default function HowItWorksSection({ data }) {
             <h3 className="max-w-none text-xl sm:text-3xl font-black leading-[1.18] tracking-[-0.04em] text-[#0d1364] lg:text-[2.25rem]">
               {right.title}
             </h3>
-            <p className="mt-4 sm:mt-6 max-w-none text-black font-semibold text-sm sm:text-lg leading-[1.5] text-[#111827] text-justify">
+            <p className="mt-4 sm:mt-6 max-w-none text-black font-semibold text-sm sm:text-lg leading-[1.5] text-[#111827]">
               {right.description}
             </p>
           </article>

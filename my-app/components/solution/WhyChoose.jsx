@@ -43,13 +43,13 @@ export default function WhyChoose({ data }) {
                 <h2 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                   {title}
                 </h2>
-                <p className="mt-5 max-w-lg text-[17px]  text-justify font-leading-7 text-white/80 sm:text-base">
+                <p className="mt-5 max-w-lg text-[17px]  font-leading-7 text-white/80 sm:text-base">
                   {data.description}
                 </p>
 
                 <div className="mt-8 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/12 bg-white/10 px-4 py-4 backdrop-blur-md">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyan-100/68">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-cyan-100/68">
                       Delivery
                     </p>
                     <p className="mt-2 text-sm font-semibold text-white/92">
@@ -57,7 +57,7 @@ export default function WhyChoose({ data }) {
                     </p>
                   </div>
                   <div className="rounded-2xl border border-cyan-200/18 bg-cyan-300/12 px-4 py-4 backdrop-blur-md">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-cyan-100/78">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-cyan-100/78">
                       Support
                     </p>
                     <p className="mt-2 text-sm font-semibold text-white/92">
@@ -109,7 +109,7 @@ export default function WhyChoose({ data }) {
                       </motion.div>
 
                       <div>
-                        {/* <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-cyan-100/55">
+                        {/* <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.24em] text-cyan-100/55">
                           Achievement {String(i + 1).padStart(2, '0')}
                         </p> */}
                         <span

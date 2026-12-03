@@ -6,24 +6,26 @@ export default function AnimatedSection({
   className = '',
   delay = 0,
   direction = 'up',
-  duration = 0.7,
+  duration = 0.45,
   once = true,
 }) {
   const shouldReduceMotion = useReducedMotion();
 
+  // Lighter entrance (same as the section reveal): short 24px offset and no blur filter,
+  // which was expensive to animate on phones.
   const variants = {
-    up: { y: 60, opacity: 0 },
-    down: { y: -60, opacity: 0 },
-    left: { x: -60, opacity: 0 },
-    right: { x: 60, opacity: 0 },
+    up: { y: 24, opacity: 0 },
+    down: { y: -24, opacity: 0 },
+    left: { x: -24, opacity: 0 },
+    right: { x: 24, opacity: 0 },
     fade: { opacity: 0 },
   };
 
   const initialState = shouldReduceMotion
-    ? { opacity: 1, x: 0, y: 0, filter: 'blur(0px)' }
-    : { ...(variants[direction] || variants.up), filter: 'blur(4px)' };
+    ? { opacity: 1, x: 0, y: 0 }
+    : variants[direction] || variants.up;
 
-  const targetState = { opacity: 1, x: 0, y: 0, filter: 'blur(0px)' };
+  const targetState = { opacity: 1, x: 0, y: 0 };
 
   return (
     <motion.div

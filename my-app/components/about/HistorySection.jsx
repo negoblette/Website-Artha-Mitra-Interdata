@@ -103,12 +103,21 @@ export default function HistorySection({ data }) {
   }, [data.milestones.length, isAnimating]);
 
   /* scroll the timeline so the active marker stays centered on mobile */
+  const hasPositionedRef = useRef(false);
   useEffect(() => {
     if (activeBtnRef.current && timelineRef.current) {
       const container = timelineRef.current;
       const btn = activeBtnRef.current;
       const scrollLeft = btn.offsetLeft - container.offsetWidth / 2 + btn.offsetWidth / 2;
-      container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+      const rect = container.getBoundingClientRect();
+      const isOnScreen = rect.bottom > 0 && rect.top < window.innerHeight;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Animate only when the visitor can see it. The first positioning (on page load) and off-screen
+      // updates jump instantly: an animated scroll during load makes Chrome stop measuring the page's
+      // Largest Contentful Paint. ('instant', not 'auto': globals.css sets scroll-behavior: smooth.)
+      const smooth = hasPositionedRef.current && isOnScreen && !reduceMotion;
+      container.scrollTo({ left: scrollLeft, behavior: smooth ? 'smooth' : 'instant' });
+      hasPositionedRef.current = true;
     }
   }, [activeIndex]);
 
@@ -189,7 +198,7 @@ export default function HistorySection({ data }) {
                     key={`${m.year}-${i}`}
                     ref={isActive ? activeBtnRef : null}
                     onClick={() => handleSelect(i)}
-                    className="group relative flex flex-col items-center focus:outline-none z-10"
+                    className="group relative flex flex-col items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0b85] focus-visible:ring-offset-2 z-10"
                     aria-label={`View milestone ${m.year}`}
                     aria-current={isActive ? 'step' : undefined}
                   >

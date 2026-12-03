@@ -5,7 +5,9 @@ import ProgramsSection from '@/components/activities/ProgramsSection';
 import EventsSection from '@/components/activities/EventsSection';
 import Image from 'next/image';
 
-export const dynamic = 'force-dynamic';
+// Cached page (ISR): re-rendered at most every 60 seconds, and immediately when content is saved
+// in the admin (see lib/revalidateSite.js). Replaces force-dynamic, which rendered every visit from scratch.
+export const revalidate = 60;
 
 export const metadata = {
   title: 'Activities - Artha Mitra Interdata',

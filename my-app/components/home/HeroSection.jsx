@@ -19,7 +19,7 @@ export default function HeroSection({ data }) {
 
         <div className="hero-fade-1 flex justify-center mb-8 sm:mb-10">
           <span
-            className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-4 sm:px-6 py-2 sm:py-2.5 text-[0.625rem] sm:text-sm font-semibold tracking-[0.12em] sm:tracking-[0.15em] uppercase text-white"
+            className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full px-4 sm:px-6 py-2 sm:py-2.5 text-[0.75rem] sm:text-sm font-semibold tracking-[0.12em] sm:tracking-[0.15em] uppercase text-white"
             style={{ background: 'linear-gradient(135deg, rgb(10, 11, 133), rgb(20, 20, 80))' }}
           >
             <span

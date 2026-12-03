@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, MessageCircle, Instagram, Facebook, Linkedin } from 'lucide-react';
 
 export default function ContactSection({ data, contact, socials, whatsapp }) {
-  const waNumber = whatsapp || contact?.whatsapp || '+628164850082';
+  const waNumber = whatsapp || contact?.whatsapp || '+628170067878';
   const waHref = `https://wa.me/${waNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Hello Artha Mitra Interdata, I would like to discuss a project.')}`;
 
   return (

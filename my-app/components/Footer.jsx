@@ -9,6 +9,12 @@ const socialIcons = {
   linkedin: Linkedin,
 };
 
+const socialLabels = {
+  facebook: 'Artha Mitra Interdata on Facebook',
+  instagram: 'Artha Mitra Interdata on Instagram',
+  linkedin: 'Artha Mitra Interdata on LinkedIn',
+};
+
 export default function Footer({ data, companyName, logo, tagline, contact }) {
   const staticCompanyName = 'Artha Mitra Interdata';
   const staticLogo = '/logo.png';
@@ -54,17 +60,17 @@ export default function Footer({ data, companyName, logo, tagline, contact }) {
 
   return (
     <footer className="mt-auto bg-white border-t border-[#d9d9d9]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-9 md:pt-10 pb-2 md:pb-2 md:min-h-[300px] flex flex-col justify-between">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
-          <div className="md:col-span-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-9 md:pt-10 pb-24 lg:pb-2 md:min-h-[300px] flex flex-col justify-between">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
+          <div className="lg:col-span-4">
             <Link href="/" className="inline-block">
               <div className="relative w-44 sm:w-48 h-12 sm:h-14">
                 <Image src={staticLogo} alt={staticCompanyName} fill sizes="180px" className="object-contain object-left" />
               </div>
             </Link>
-            <p className="mt-2 text-[11px] sm:text-xs font-medium text-black/50">{staticTagline}</p>
+            <p className="mt-2 text-[12px] sm:text-xs font-medium text-black/50">{staticTagline}</p>
 
-            <div className="mt-5 flex gap-3 text-black/90">
+            <div className="mt-5 flex gap-4 text-black/90">
               {socials.map((social) => {
                 const Icon = socialIcons[social.key];
                 if (!Icon) return null;
@@ -75,35 +81,39 @@ export default function Footer({ data, companyName, logo, tagline, contact }) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center text-black/90 transition-colors hover:text-[#0a0b85]"
+                    aria-label={socialLabels[social.key]}
+                    className="-m-2 inline-flex items-center justify-center p-2 text-black/90 transition-colors hover:text-[#0a0b85]"
                   >
-                    <Icon size={20} strokeWidth={2.2} />
+                    <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
                   </Link>
                 );
               })}
             </div>
           </div>
 
-          <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-5 gap-6 md:gap-7">
-            <div className="min-w-0">
+          {/* Phones and tablets (below 1024px): Quick Links | Careers side by side, then Solutions and Contact at
+              full width. The 5-column row only starts at lg: at tablet widths its columns were ~90px wide, which
+              clipped the solution names and broke the address into single syllables. */}
+          <div className="lg:col-span-8 grid grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-7">
+            <div className="min-w-0 order-1 lg:order-none">
               <h4 className="text-[14px] font-bold uppercase tracking-wide text-black">Quick Links</h4>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 space-y-0.5 lg:space-y-2">
                 {staticColumns.quickLinks.map((link) => (
                   <li key={link.href + link.label}>
-                    <Link href={link.href} className="text-[14px] leading-tight text-black/70 hover:text-[#0a0b85]">{link.label}</Link>
+                    <Link href={link.href} className="inline-block py-1.5 lg:py-0 text-[14px] leading-tight text-black/70 hover:text-[#0a0b85]">{link.label}</Link>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="min-w-0 sm:col-span-2">
-              <h4 className="text-center text-[14px] font-bold uppercase tracking-wide text-black">Solutions</h4>
-              <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2">
+            <div className="min-w-0 order-3 col-span-2 lg:order-none">
+              <h4 className="text-left lg:text-center text-[14px] font-bold uppercase tracking-wide text-black">Solutions</h4>
+              <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 lg:gap-y-2">
                 {staticColumns.solutions.map((link) => (
                   <li key={link.href + link.label}>
                     <Link
                       href={link.href}
-                      className="text-[14px] leading-snug text-black/70 hover:text-[#0a0b85] [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden"
+                      className="py-1 lg:py-0 text-[14px] leading-snug text-black/70 hover:text-[#0a0b85] [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden"
                     >
                       {link.label}
                     </Link>
@@ -112,20 +122,20 @@ export default function Footer({ data, companyName, logo, tagline, contact }) {
               </ul>
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 order-2 lg:order-none">
               <h4 className="text-[14px] font-bold uppercase tracking-wide text-black">Careers</h4>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 space-y-0.5 lg:space-y-2">
                 {staticColumns.careers.map((link) => (
                   <li key={link.href + link.label}>
-                    <Link href={link.href} className="text-[14px] leading-tight text-black/70 hover:text-[#0a0b85]">{link.label}</Link>
+                    <Link href={link.href} className="inline-block py-1.5 lg:py-0 text-[14px] leading-tight text-black/70 hover:text-[#0a0b85]">{link.label}</Link>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 order-4 col-span-2 lg:order-none lg:col-span-1">
               <h4 className="text-[14px] font-bold uppercase tracking-wide text-black">Contact</h4>
-              <div className="mt-3 space-y-2.5 text-[14px] leading-snug text-black/70">
+              <div className="mt-3 space-y-2.5 text-[14px] leading-snug text-black/70 [overflow-wrap:anywhere]">
                 <p className="flex items-start gap-2"><MapPin size={13} className="mt-0.5 flex-shrink-0" />{staticContact.address}</p>
                 <p className="flex items-start gap-2"><Phone size={13} className="mt-0.5 flex-shrink-0" />{staticContact.phone}</p>
                 <p className="flex items-start gap-2"><Mail size={13} className="mt-0.5 flex-shrink-0" />{staticContact.email}</p>
@@ -134,7 +144,7 @@ export default function Footer({ data, companyName, logo, tagline, contact }) {
           </div>
         </div>
 
-        <div className="mt-7 border-t border-[#ececec] pt-3 text-center text-[10px] text-black/45">
+        <div className="mt-7 border-t border-[#ececec] pt-3 text-center text-[12px] text-black/45">
           © {year} PT. {staticCompanyName}. All rights reserved.
         </div>
       </div>

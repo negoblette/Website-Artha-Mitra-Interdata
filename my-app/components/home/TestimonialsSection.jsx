@@ -15,6 +15,12 @@ export default function TestimonialsSection({ data }) {
   const transitionTimeoutRef = useRef(null);
   const autoIntervalRef = useRef(null);
   const isHoveringRef = useRef(false);
+  const activeIndexRef = useRef(0);
+
+  // Keep the latest index available to the native wheel listener below.
+  useEffect(() => {
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
 
   const goNext = useCallback(() => {
     setTransitionDir("next");
@@ -54,13 +60,21 @@ export default function TestimonialsSection({ data }) {
     if (!el) return;
 
     const handleWheel = (e) => {
+      const goingDown = e.deltaY > 0;
+      // At the first/last testimonial, release the wheel so the page keeps scrolling
+      // (previously every wheel event was swallowed and the page felt "stuck" here).
+      const atEdge = goingDown
+        ? activeIndexRef.current >= items.length - 1
+        : activeIndexRef.current <= 0;
+      if (atEdge && !scrollCooldown.current) return;
+
       e.preventDefault();
       e.stopPropagation();
 
       if (scrollCooldown.current) return;
       scrollCooldown.current = true;
 
-      if (e.deltaY > 0) goNext();
+      if (goingDown) goNext();
       else goPrev();
 
       setTimeout(() => {
@@ -70,7 +84,7 @@ export default function TestimonialsSection({ data }) {
 
     el.addEventListener("wheel", handleWheel, { passive: false });
     return () => el.removeEventListener("wheel", handleWheel);
-  }, [goNext, goPrev]);
+  }, [goNext, goPrev, items.length]);
 
   useEffect(() => {
     if (!items.length) return;
@@ -80,7 +94,8 @@ export default function TestimonialsSection({ data }) {
     }
 
     autoIntervalRef.current = setInterval(() => {
-      if (isHoveringRef.current) return;
+      // No autoplay while hovered, or when the visitor asked the OS to reduce motion
+      if (isHoveringRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       goNext();
     }, 5000);
 
@@ -109,11 +124,21 @@ export default function TestimonialsSection({ data }) {
         ? "lg:text-[0.9375rem] lg:leading-[1.65]"
         : "lg:text-base lg:leading-[1.75]";
 
-  const slots = [
-    { index: prevIdx, position: "top" },
-    { index: activeIndex, position: "middle" },
-    { index: nextIdx, position: "bottom" },
-  ];
+  // Only show distinct people: with 2 testimonials, "prev" and "next" are the same person,
+  // which made the same logo appear twice.
+  const slots =
+    items.length >= 3
+      ? [
+          { index: prevIdx, position: "top" },
+          { index: activeIndex, position: "middle" },
+          { index: nextIdx, position: "bottom" },
+        ]
+      : items.length === 2
+        ? [
+            { index: activeIndex, position: "middle" },
+            { index: nextIdx, position: "bottom" },
+          ]
+        : [{ index: activeIndex, position: "middle" }];
 
   return (
     <section className="relative overflow-hidden bg-white py-[clamp(3.5rem,8vh,6rem)]">
@@ -136,7 +161,7 @@ export default function TestimonialsSection({ data }) {
           {/* ── Left: fixed-height vertical reviewer selector ── */}
           <div
             ref={leftPanelRef}
-            className="relative flex flex-row lg:flex-col items-center justify-center lg:h-[32vh] select-none"
+            className="relative flex flex-row lg:flex-col items-center justify-center gap-4 lg:gap-0 lg:h-[max(32vh,21rem)] lg:py-10 select-none"
           >
             {/* Vertical connecting line (desktop) */}
             <div className="hidden lg:block absolute left-[2.25rem] top-[1.5rem] bottom-[1.5rem] w-px bg-gradient-to-b from-[#e4e4e7] via-[#cdcdd4] to-[#e4e4e7]" />
@@ -160,7 +185,7 @@ export default function TestimonialsSection({ data }) {
                     if (position === "top") goPrev();
                     else if (position === "bottom") goNext();
                   }}
-                  className={`relative z-10 flex items-center gap-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] w-full ${positionMotion}
+                  className={`relative z-10 flex items-center gap-4 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] w-auto lg:w-full ${positionMotion}
                     ${position === "middle"
                       ? "lg:my-5 lg:flex-1 cursor-default"
                       : "lg:my-0 cursor-pointer"
@@ -190,8 +215,9 @@ export default function TestimonialsSection({ data }) {
                     </div>
                   </div>
 
-                  {/* Name & role */}
-                  <div className={`text-left transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] min-w-0 ${isActive ? "" : "hidden sm:block"}`}>
+                  {/* Name & role: desktop only. Below lg the active name is shown once under the quote,
+                      instead of being squeezed next to the logos. */}
+                  <div className="hidden lg:block text-left transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] min-w-0">
                     <p
                       className={`font-bold text-[#0d1364] leading-tight transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
                         ${isActive ? "text-[0.9375rem] sm:text-lg" : "text-xs"}
@@ -202,7 +228,7 @@ export default function TestimonialsSection({ data }) {
                     {item.role && (
                       <p
                         className={`text-black/40 leading-snug mt-0.5 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
-                          ${isActive ? "text-xs sm:text-[0.8125rem]" : "text-[0.625rem]"}
+                          ${isActive ? "text-xs sm:text-[0.8125rem]" : "text-[0.75rem]"}
                         `}
                       >
                         {item.role}
@@ -214,14 +240,15 @@ export default function TestimonialsSection({ data }) {
             })}
 
             {/* Scroll hint (desktop) */}
-            <div className="hidden lg:flex absolute -bottom-7 left-0 right-0 items-center justify-center gap-1.5 text-[0.625rem] text-black/25 font-medium tracking-wide">
+            <div className="hidden lg:flex absolute -bottom-7 left-0 right-0 items-center justify-center gap-1.5 text-[0.75rem] text-black/25 font-medium tracking-wide">
               <svg className="w-3 h-3 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
               scroll to navigate
             </div>
           </div>
 
           {/* ── Right: testimonial text ── */}
-          <div className="relative flex items-start lg:h-[36vh] lg:max-h-[36vh]">
+          {/* min-height instead of a fixed 36vh height: long quotes no longer overflow into the next section */}
+          <div className="relative flex items-start lg:min-h-[36vh]">
             {/* Large quotation marks */}
             <span className="select-none text-[4rem] sm:text-[5rem] leading-none font-serif text-black -mt-2 sm:-mt-3 mr-1 sm:mr-3 shrink-0">
               &ldquo;
@@ -229,7 +256,7 @@ export default function TestimonialsSection({ data }) {
 
             {/* Testimonial content */}
             <div className={`pt-3 sm:pt-5 flex flex-col justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${textMotion}`}>
-              <p className={`text-sm sm:text-[0.9375rem] font-normal italic leading-[1.75] sm:leading-[1.85] text-[#444] max-w-xl text-justify ${textScaleClass}`}>
+              <p className={`text-sm sm:text-[0.9375rem] font-normal italic leading-[1.75] sm:leading-[1.85] text-[#444] max-w-xl ${textScaleClass}`}>
                 {activeItem.text}
               </p>
 
@@ -241,7 +268,7 @@ export default function TestimonialsSection({ data }) {
               <div className="mt-5 lg:hidden">
                 <p className="font-bold text-[#0d1364] text-sm">{activeItem.author}</p>
                 {activeItem.role && (
-                  <p className="text-[0.6875rem] text-black/40 mt-0.5">{activeItem.role}</p>
+                  <p className="text-[0.75rem] text-black/40 mt-0.5">{activeItem.role}</p>
                 )}
               </div>
             </div>

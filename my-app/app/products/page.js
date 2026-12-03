@@ -4,7 +4,9 @@ import ProductsHero from '@/components/products/ProductsHero';
 import ProductsCarousel from '@/components/products/ProductsCarousel';
 import BrandGrid from '@/components/products/BrandGrid';
 
-export const dynamic = 'force-dynamic';
+// Cached page (ISR): re-rendered at most every 60 seconds, and immediately when content is saved
+// in the admin (see lib/revalidateSite.js). Replaces force-dynamic, which rendered every visit from scratch.
+export const revalidate = 60;
 
 export const metadata = {
   title: 'Technology Partners — Artha Mitra Interdata',
