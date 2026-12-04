@@ -6,6 +6,12 @@ import path from 'path';
 
 const LOG_DIR = path.join(process.cwd(), 'logs');
 const MAX_LOG_SIZE = 5 * 1024 * 1024; // 5MB per log file
+const MAX_HEADER_LENGTH = 300; // IP / User-Agent diisi pengirim; potong supaya log tidak bisa dibengkakkan
+
+function clip(value) {
+    const text = String(value ?? '');
+    return text.length > MAX_HEADER_LENGTH ? `${text.slice(0, MAX_HEADER_LENGTH)}…` : text;
+}
 
 //Ensure log directory exists
 async function ensureLogDir(){
@@ -34,17 +40,36 @@ function formatLogEntry(level, action, details, request = null) {
         level,
         action,
         details,
-        ip,
-        userAgent,
+        ip: clip(ip),
+        userAgent: clip(userAgent),
     }) + '\n';
+}
+
+// Bila file log hari ini sudah mencapai MAX_LOG_SIZE, pindahkan ke <file>.1 (menimpa .1 lama).
+// Jadi per jenis log per hari maksimal ±2 x MAX_LOG_SIZE di disk.
+async function rotateIfNeeded(filePath) {
+    try {
+        const { size } = await fs.stat(filePath);
+        if (size < MAX_LOG_SIZE) return;
+    } catch {
+        return; // file belum ada
+    }
+
+    const rotatedPath = `${filePath}.1`;
+    try {
+        await fs.rm(rotatedPath, { force: true });
+        await fs.rename(filePath, rotatedPath);
+    } catch (error) {
+        console.error(`Failed to rotate log file: ${error.message}`);
+    }
 }
 
 //Write Log to log file
 async function writeLog(type, logEntry) {
-    await ensureLogDir();
-    const filePath = getLogFilePath(type);
-
     try{
+        await ensureLogDir();
+        const filePath = getLogFilePath(type);
+        await rotateIfNeeded(filePath);
         await fs.appendFile(filePath, logEntry);
     }catch(error){
         console.error(`Failed to write log entry: ${error.message}`);
@@ -78,8 +103,9 @@ export async function logLogout(request = null) {
 }
 
 //Log Rate Limit
+// Sebelumnya argumen bergeser (request masuk ke "details"), sehingga IP tidak pernah tercatat.
 export async function logRateLimitHit(endpoint, request = null) {
-    await logActivity('RATE_LIMIT_HIT', { endpoint }, request);
+    await logActivity('security', 'RATE_LIMIT_HIT', { endpoint }, request);
 }
 
 //Log Content Update

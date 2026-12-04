@@ -99,7 +99,7 @@ function BrandCard({ brand, index }) {
             <div className="mb-4 min-h-[96px]">
               <span className="text-[12px] text-white/60 uppercase tracking-wider font-semibold block mb-2">Solutions</span>
               <div className="flex flex-wrap gap-1.5 min-h-[60px] content-start">
-                {brand.solutions.map((sol, i) => (
+                {(brand.solutions || []).map((sol, i) => (
                   <Link
                     key={i}
                     href={`/solution/${sol.slug}`}

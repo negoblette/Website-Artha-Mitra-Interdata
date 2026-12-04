@@ -4,7 +4,7 @@ import { createSession, getSession, deleteSession, isSessionRevoked, SESSION_MAX
 export const OTP_CHALLENGE_COOKIE = 'admin_otp_challenge';
 export const SESSION_COOKIE = 'admin_session';
 
-const OTP_CHALLENGE_MAX_AGE = 5 * 60;
+export const OTP_CHALLENGE_MAX_AGE = 5 * 60;
 
 function getSessionSecret() {
   return process.env.SESSION_SECRET;
@@ -66,18 +66,30 @@ export function createOtpChallengeToken() {
 
   return signPayload({
     type: 'otp_challenge',
+    // ID unik per tantangan, supaya token bisa ditandai "sudah dipakai" setelah login berhasil.
+    jti: crypto.randomUUID(),
     exp,
   });
 }
 
+/**
+ * Verifikasi token tantangan OTP.
+ * @returns {{ jti: string, exp: number } | null} payload bila valid, null bila tidak.
+ */
 export function verifyOtpChallengeToken(token) {
   const payload = verifySignedPayload(token);
 
-  return Boolean(
+  if (
     payload &&
     payload.type === 'otp_challenge' &&
+    typeof payload.jti === 'string' &&
+    payload.jti.length > 0 &&
     payload.exp > Math.floor(Date.now() / 1000)
-  );
+  ) {
+    return payload;
+  }
+
+  return null;
 }
 
 /**
@@ -99,78 +111,33 @@ export async function createAdminSession(ip, userAgent) {
 }
 
 /**
- * Verify admin session from Redis (with JWT fallback)
- * @param {string} sessionId - Session ID or JWT token from cookie
- * @param {Request} [request] - Optional request object for fingerprint verification
+ * Verify admin session from the server-side session store (Redis, or in-memory fallback).
+ * Hanya ID sesi yang dibuat server (createAdminSession) yang diterima. Jalur "JWT fallback" lama
+ * dihapus: token bertanda tangan SESSION_SECRET tidak boleh bisa menggantikan login password + TOTP.
+ * @param {string} sessionId - Session ID from cookie
  * @returns {Promise<Object|null>} Session data or null if invalid
  */
-export async function verifyAdminSessionToken(sessionId, request) {
-  if (!sessionId) {
+export async function verifyAdminSessionToken(sessionId) {
+  // ID sesi selalu UUID dari crypto.randomUUID(); tolak format lain tanpa menyentuh store.
+  if (typeof sessionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
     return null;
   }
 
-  // First, try to get session from Redis
   const session = await getSession(sessionId);
 
-  // If session found in Redis, verify it
-  if (session) {
-    // Check if session is revoked
-    if (await isSessionRevoked(sessionId)) {
-      return null;
-    }
-
-    // Verify session structure
-    if (
-      session.userId !== 'admin' ||
-      session.role !== 'admin'
-    ) {
-      return null;
-    }
-
-    return session;
+  if (!session) {
+    return null;
   }
 
-  // If session not in Redis, try to verify as JWT (fallback for when Redis is not available)
-  const payload = decodeSessionToken(sessionId);
-
-  if (
-    payload &&
-    payload.type === 'admin_session' &&
-    payload.role === 'admin' &&
-    payload.exp > Math.floor(Date.now() / 1000)
-  ) {
-    // Check if JWT is revoked (if Redis is available)
-    if (payload.jti && await isSessionRevoked(payload.jti)) {
-      return null;
-    }
-
-    // Verify IP/UserAgent hasn't changed drastically (fingerprint check)
-    if (request) {
-      const currentIp = request.ip || request.headers.get('x-forwarded-for') || 'unknown';
-      const currentUserAgent = request.headers.get('user-agent') || 'unknown';
-      const currentFingerprint = `${currentIp}-${currentUserAgent}`;
-
-      const storedIp = payload.ip || 'unknown';
-      const storedUserAgent = payload.userAgent || 'unknown';
-      const storedFingerprint = `${storedIp}-${storedUserAgent}`;
-
-      // Only check fingerprint if it was stored in the token
-      if (payload.fingerprint && currentFingerprint !== storedFingerprint) {
-        console.warn('[Auth] Session fingerprint mismatch - possible hijacking');
-        return null;
-      }
-    }
-
-    // Return session-like object for backward compatibility
-    return {
-      userId: payload.userId || 'admin',
-      role: payload.role,
-      createdAt: payload.iat * 1000,
-      isJWT: true, // Flag to indicate this is a JWT fallback
-    };
+  if (await isSessionRevoked(sessionId)) {
+    return null;
   }
 
-  return null;
+  if (session.userId !== 'admin' || session.role !== 'admin') {
+    return null;
+  }
+
+  return session;
 }
 
 /**
@@ -188,12 +155,6 @@ export async function deleteAdminSession(sessionId) {
 export async function revokeAdminSession(sessionId) {
   const { revokeSession } = await import('./sessionStore');
   await revokeSession(sessionId);
-}
-
-export function decodeSessionToken(token) {
-  // For backward compatibility, try to verify as JWT
-  // But prefer session-based auth
-  return verifySignedPayload(token);
 }
 
 export function getOtpChallengeCookieOptions() {

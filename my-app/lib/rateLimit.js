@@ -77,12 +77,17 @@ function buildRedisUrl() {
   return base;
 }
 
+// Proxy (LiteSpeed/nginx) menambahkan IP asli pengunjung di AKHIR X-Forwarded-For.
+// Entri pertama bisa diisi bebas oleh pengirim, jadi tidak boleh dipakai sebagai identitas rate limit.
 function getClientIp(request) {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown'
-  );
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const parts = forwarded.split(',').map((part) => part.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      return parts[parts.length - 1].slice(0, 64);
+    }
+  }
+  return (request.headers.get('x-real-ip') || '').trim().slice(0, 64) || 'unknown';
 }
 
 async function getRedisClient() {
@@ -225,8 +230,9 @@ async function checkRateLimitRedis(client, ip, keyPrefix, options) {
 
 // ─── Public API ─────────────────────────────────────────────────────────────
 
+// options.identifier: kunci tetap (mis. 'global') untuk batas yang berlaku ke semua IP sekaligus.
 export async function checkRateLimit(request, keyPrefix, options = {}) {
-  const ip = getClientIp(request);
+  const ip = options.identifier || getClientIp(request);
 
   try {
     const client = await getRedisClient();
@@ -243,8 +249,8 @@ export async function checkRateLimit(request, keyPrefix, options = {}) {
   }
 }
 
-export async function clearRateLimit(request, keyPrefix) {
-  const ip = getClientIp(request);
+export async function clearRateLimit(request, keyPrefix, identifier) {
+  const ip = identifier || getClientIp(request);
   const baseKey = buildBaseKey(keyPrefix, ip);
 
   try {

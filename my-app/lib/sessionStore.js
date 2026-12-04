@@ -5,7 +5,13 @@ const REDIS_HOST = process.env.REDIS_HOST || '127.0.0.1';
 const REDIS_PORT = process.env.REDIS_PORT || '6379';
 const REDIS_PASSWORD = process.env.REDIS_PASSWORD;
 const SESSION_PREFIX = 'ami:session:';
+const ONCE_PREFIX = 'ami:once:';
 const SESSION_MAX_AGE = 3600; // 1 jam dalam detik
+
+// ID sesi = kredensial admin. Jangan pernah tulis utuh ke log; cukup 6 karakter awal untuk korelasi.
+function maskId(id) {
+  return `${String(id || '').slice(0, 6)}…`;
+}
 
 let redisClient;
 let redisConnectPromise;
@@ -119,7 +125,7 @@ export async function createSession(sessionData) {
 
     if (!client) {
       // Fallback: store in memory
-      console.log('[Session Store] Using in-memory fallback for session:', sessionId);
+      console.log('[Session Store] Using in-memory fallback for session:', maskId(sessionId));
       memorySessionStore.set(`${SESSION_PREFIX}${sessionId}`, {
         value: JSON.stringify(session),
         expiresAt: Date.now() + SESSION_MAX_AGE * 1000,
@@ -134,7 +140,7 @@ export async function createSession(sessionData) {
       { EX: SESSION_MAX_AGE }
     );
 
-    console.log(`[Session Store] Created session: ${sessionId}`);
+    console.log(`[Session Store] Created session: ${maskId(sessionId)}`);
     return sessionId;
   } catch (error) {
     console.error('[Session Store] Redis failed, using in-memory fallback:', error.message);
@@ -180,7 +186,7 @@ export async function getSession(sessionId) {
 
     // Check if session has expired
     if (session.createdAt + (SESSION_MAX_AGE * 1000) < Date.now()) {
-      console.log(`[Session Store] Session expired: ${sessionId}`);
+      console.log(`[Session Store] Session expired: ${maskId(sessionId)}`);
       await deleteSession(sessionId);
       return null;
     }
@@ -216,7 +222,7 @@ export async function deleteSession(sessionId) {
     }
 
     await client.del(`${SESSION_PREFIX}${sessionId}`);
-    console.log(`[Session Store] Deleted session: ${sessionId}`);
+    console.log(`[Session Store] Deleted session: ${maskId(sessionId)}`);
   } catch (error) {
     console.error('[Session Store] Failed to delete session from Redis:', error.message);
   }
@@ -239,7 +245,7 @@ export async function revokeSession(sessionId) {
         expiresAt: Date.now() + SESSION_MAX_AGE * 1000,
       });
       startMemoryCleanup();
-      console.log(`[Session Store] Revoked session (memory): ${sessionId}`);
+      console.log(`[Session Store] Revoked session (memory): ${maskId(sessionId)}`);
       return;
     }
 
@@ -248,7 +254,7 @@ export async function revokeSession(sessionId) {
       '1',
       { EX: SESSION_MAX_AGE }
     );
-    console.log(`[Session Store] Revoked session: ${sessionId}`);
+    console.log(`[Session Store] Revoked session: ${maskId(sessionId)}`);
   } catch (error) {
     console.error('[Session Store] Failed to revoke session:', error.message);
     // Fallback: store in memory
@@ -287,6 +293,36 @@ export async function isSessionRevoked(sessionId) {
     if (!entry || entry.expiresAt <= Date.now()) return false;
     return entry.value === '1';
   }
+}
+
+/**
+ * Tandai sebuah kunci sebagai "sudah dipakai" secara atomik.
+ * Return true hanya untuk pemakaian PERTAMA dalam rentang ttlSeconds; berikutnya false.
+ * Dipakai untuk token tantangan OTP sekali pakai dan mencegah kode TOTP dipakai ulang.
+ * @param {string} key
+ * @param {number} ttlSeconds
+ * @returns {Promise<boolean>}
+ */
+export async function consumeOnce(key, ttlSeconds) {
+  const fullKey = `${ONCE_PREFIX}${key}`;
+
+  try {
+    const client = await getRedisClient();
+    if (client) {
+      const result = await client.set(fullKey, '1', { EX: ttlSeconds, NX: true });
+      return result === 'OK';
+    }
+  } catch (error) {
+    console.error('[Session Store] consumeOnce Redis error, using memory:', error.message);
+  }
+
+  const entry = memorySessionStore.get(fullKey);
+  if (entry && entry.expiresAt > Date.now()) {
+    return false;
+  }
+  memorySessionStore.set(fullKey, { value: '1', expiresAt: Date.now() + ttlSeconds * 1000 });
+  startMemoryCleanup();
+  return true;
 }
 
 /**

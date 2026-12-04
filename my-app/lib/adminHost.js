@@ -7,12 +7,15 @@ export function getAllowedAdminHosts() {
     .filter(Boolean);
 }
 
+// X-Forwarded-Host bisa diisi bebas oleh pengirim, jadi defaultnya hanya header Host yang dipercaya.
+// Set TRUST_PROXY_HOST=true HANYA jika proxy di depan aplikasi menimpa X-Forwarded-Host sendiri.
+function trustProxyHost() {
+  return process.env.TRUST_PROXY_HOST === 'true';
+}
+
 export function getRequestHost(request) {
-  const host = (
-    request.headers.get('x-forwarded-host') ||
-    request.headers.get('host') ||
-    ''
-  ).toLowerCase();
+  const forwardedHost = trustProxyHost() ? request.headers.get('x-forwarded-host') : null;
+  const host = (forwardedHost || request.headers.get('host') || '').trim().toLowerCase();
   // Strip port number for comparison (e.g. "localhost:3000" → "localhost")
   return host.replace(/:\d+$/, '');
 }

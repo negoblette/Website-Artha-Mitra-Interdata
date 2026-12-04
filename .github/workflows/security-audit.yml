@@ -16,6 +16,15 @@ on:
   # Manual trigger
   workflow_dispatch:
 
+# Workflow ini hanya membaca kode; jangan beri izin tulis ke repo.
+permissions:
+  contents: read
+
+# Aplikasi berada di subfolder my-app, jadi semua perintah dijalankan dari sana.
+defaults:
+  run:
+    working-directory: my-app
+
 jobs:
   security-audit:
     runs-on: ubuntu-latest
@@ -29,6 +38,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+          cache-dependency-path: my-app/package-lock.json
 
       - name: Install dependencies
         run: npm ci

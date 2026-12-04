@@ -26,14 +26,14 @@ export async function GET(request, { params }) {
 
   const fullPath = path.join(uploadsDir, fileName);
 
-  // Ensure resolved path is still inside uploadsDir
+  // Ensure resolved path is still inside uploadsDir (pakai pemisah folder, bukan sekadar awalan string)
   const resolved = path.resolve(fullPath);
-  const resolvedUploads = path.resolve(uploadsDir);
+  const resolvedUploads = path.resolve(uploadsDir) + path.sep;
   if (!resolved.startsWith(resolvedUploads)) {
     return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
   }
 
-  if (!fs.existsSync(fullPath)) {
+  if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
@@ -46,6 +46,10 @@ export async function GET(request, { params }) {
     headers: {
       'Content-Type': contentType,
       'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+      // File upload hanya gambar: bila dibuka langsung, tidak boleh menjalankan script apa pun (mis. SVG).
+      'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+      ...(ext === '.svg' ? { 'Content-Disposition': 'attachment' } : {}),
     },
   });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getContent } from "@/lib/content";
 import { verifyAdminSessionToken, SESSION_COOKIE } from "@/lib/adminAuth";
+import { rejectInvalidAdminHost } from "@/lib/adminHost";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { logApiError } from "@/lib/auditLogger";
 
@@ -19,6 +20,10 @@ async function checkAuth(request) {
 }
 
 export async function GET(request) {
+    // 0. Admin host restriction (sama seperti rute admin lain)
+    const invalidHost = rejectInvalidAdminHost(request);
+    if (invalidHost) return invalidHost;
+
     // 1. Authentication
     if(!await checkAuth(request)) {
         return NextResponse.json({ error: 'Unauthorized'}, { status: 401});

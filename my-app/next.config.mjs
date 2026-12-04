@@ -26,8 +26,15 @@ const hstsHeader = (isProduction && process.env.FORCE_HTTPS === 'true') ? [{
   value: 'max-age=63072000; includeSubDomains; preload',
 }] : [];
 
+// File upload hanya gambar: bila dibuka langsung di browser, tidak boleh menjalankan script apa pun.
+const uploadsCsp = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+
+// Fitur browser yang tidak dipakai situs ini dimatikan untuk halaman & iframe di dalamnya.
+const permissionsPolicy = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
+
 const nextConfig = {
   output: 'standalone',
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -39,7 +46,40 @@ const nextConfig = {
 
 
 async headers() {
+  // Urutan penting: bila beberapa aturan cocok dan memakai header yang sama, aturan TERAKHIR yang menang.
+  // Aturan umum '/:path*' ditaruh paling atas supaya aturan khusus (/api, /admin) di bawahnya tetap berlaku.
   return [
+    {
+      source: '/:path*',
+      headers: [
+        {
+          key: 'Content-Security-Policy',
+          value: publicCsp,
+        },
+        {
+          key: 'X-Content-Type-Options',
+          value: 'nosniff',
+        },
+        {
+          // Cadangan anti-clickjacking bila CSP frame-ancestors ditimpa server/hosting.
+          key: 'X-Frame-Options',
+          value: 'SAMEORIGIN',
+        },
+        {
+          key: 'X-XSS-Protection',
+          value: '1; mode=block',
+        },
+        {
+          key: 'Referrer-Policy',
+          value: 'strict-origin-when-cross-origin',
+        },
+        {
+          key: 'Permissions-Policy',
+          value: permissionsPolicy,
+        },
+        ...hstsHeader,
+      ],
+    },
     {
       source: '/api/:path*', //penerapan poin 13
       headers: [
@@ -64,6 +104,10 @@ async headers() {
           key: 'Cache-Control',
           value: 'public, max-age=31536000, immutable',
         },
+        {
+          key: 'Content-Security-Policy',
+          value: uploadsCsp,
+        },
       ],
     },
     {
@@ -73,28 +117,10 @@ async headers() {
           key: 'Cache-Control',
           value: 'public, max-age=31536000, immutable',
         },
-      ],
-    },
-    {
-      source: '/:path*',
-      headers: [
         {
           key: 'Content-Security-Policy',
-          value: publicCsp,
+          value: uploadsCsp,
         },
-        {
-          key: 'X-Content-Type-Options',
-          value: 'nosniff',
-        },
-        {
-          key: 'X-XSS-Protection',
-          value: '1; mode=block',
-        },
-        {
-          key: 'Referrer-Policy',
-          value: 'strict-origin-when-cross-origin',
-        },
-        ...hstsHeader,
       ],
     },
     {
