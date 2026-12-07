@@ -21,6 +21,22 @@ const handle = app.getRequestHandler();
 // lsnode mengalihkan stdout (console.log) ke /dev/null; hanya stderr (console.error) yang masuk stderr.log.
 const log = (...args) => console.error('[app.js]', ...args);
 
+// Build (.next) dan Next.js yang terpasang di server WAJIB versi yang sama persis.
+// Run NPM Install di cPanel tidak selalu mengikuti package-lock.json, jadi versi "next" dikunci tanpa ^
+// di package.json dan dicek di sini. Beda versi = halaman gagal dibuat ulang (mis. "Error: Invalid URL").
+try {
+  const expectedNext = require('./package.json').dependencies.next;
+  const installedNext = require('next/package.json').version;
+  if (expectedNext !== installedNext) {
+    log(`PERINGATAN: Next.js terpasang ${installedNext}, package.json meminta ${expectedNext}. ` +
+      'Jalankan "Run NPM Install" lalu Restart, atau build ulang dengan versi yang sama.');
+  } else {
+    log(`Next.js ${installedNext} (sesuai package.json)`);
+  }
+} catch (err) {
+  log('tidak bisa memeriksa versi Next.js:', err.message);
+}
+
 // Diagnosis bisa dimatikan dengan environment variable APP_URL_GUARD_LOG=0.
 const DIAG_ENABLED = process.env.APP_URL_GUARD_LOG !== '0';
 const DIAG_MAX_PER_PROCESS = 20;
