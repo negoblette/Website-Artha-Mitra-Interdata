@@ -61,6 +61,11 @@ async function getRedisClient() {
       const REDIS_URL = buildRedisUrl();
       redisClient = createClient({
         url: REDIS_URL,
+        // Redis di hosting (cPanel) versi lama tidak mengenal perintah HELLO (RESP3), default node-redis 6.
+        // RESP2 memakai AUTH biasa sehingga kompatibel dengan Redis lama maupun baru.
+        RESP: 2,
+        // Fitur "maintenance notifications" hanya untuk Redis Enterprise + RESP3; wajib dimatikan di RESP2.
+        maintNotifications: 'disabled',
         socket: {
           connectTimeout: 2000, // fail fast instead of hanging
           reconnectStrategy: false, // never auto-retry; we handle fallback ourselves

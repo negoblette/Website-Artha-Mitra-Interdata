@@ -36,6 +36,10 @@ const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   images: {
+    // CPU server hosting tidak didukung sharp (butuh x86-64-v2), jadi /_next/image hanya mengembalikan
+    // file asli sambil mencatat error. Gambar disajikan langsung tanpa optimizer: tanpa error, tanpa
+    // beban CPU, dan endpoint /_next/image (pernah punya celah RCE) tidak lagi dipakai.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
